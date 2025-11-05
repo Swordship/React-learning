@@ -1,28 +1,36 @@
-import { useState } from 'react';
+import { useState, useReducer } from 'react';
+import { todoReducer } from './todoReducer.js';
 
-let nextId = 0; // A simple ID counter
+let nextId = 0;
 
 export default function TodoList() {
-  // Our state "source of truth": an array of todos
-  const [todos, setTodos] = useState([]);
+  // 1. Initialize useReducer
+  //    - 'todoReducer' is our function from File 1
+  //    - '[]' is the initial state (an empty array)
+  // 2. useReducer returns:
+  //    - 'todos': The current state (just like from useState)
+  //    - 'dispatch': The *only* function we need to call
+  const [todos, dispatch] = useReducer(todoReducer, []);
   
-  // State for the <input> box
   const [text, setText] = useState('');
 
   function handleAddTodo() {
-    // --- THIS IS THE MAGIC ---
-    // 1. We create a new item to add
-    const newItem = { id: nextId++, text: text };
-
-    // 2. We call setTodos with a BRAND NEW array
-    setTodos([
-      ...todos,  // This is the "spread" operator
-      newItem
-    ]);
-    // -------------------------
-
-    // Clear the input box
+    // 3. Instead of calling 'setTodos([...])',
+    //    we "dispatch an action" object.
+    dispatch({
+      type: 'added',
+      id: nextId++,
+      text: text,
+    });
     setText('');
+  }
+
+  function handleRemoveTodo(todoId) {
+    // 4. We dispatch a *different* action object.
+    dispatch({
+      type: 'deleted',
+      id: todoId,
+    });
   }
 
   return (
@@ -31,15 +39,14 @@ export default function TodoList() {
         value={text} 
         onChange={e => setText(e.target.value)} 
       />
-      <button onClick={handleAddTodo}>
-        Add
-      </button>
-
+      <button onClick={handleAddTodo}>Add</button>
       <ul>
-        {/* We use our Lesson 6 skill to render the list! */}
         {todos.map(todo => (
           <li key={todo.id}>
             {todo.text}
+            <button onClick={() => handleRemoveTodo(todo.id)}>
+              Delete
+            </button>
           </li>
         ))}
       </ul>
